@@ -285,8 +285,17 @@ def collect_image_attachments(
             notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        for cell_index, cell in enumerate(notebook.get("cells", [])):
-            for output_index, output in enumerate(cell.get("outputs", [])):
+        if not isinstance(notebook, dict) or not isinstance(notebook.get("cells"), list):
+            continue
+        for cell_index, cell in enumerate(notebook["cells"]):
+            if not isinstance(cell, dict):
+                continue
+            outputs = cell.get("outputs")
+            if not isinstance(outputs, list):
+                continue
+            for output_index, output in enumerate(outputs):
+                if not isinstance(output, dict):
+                    continue
                 data = output.get("data", {})
                 if not isinstance(data, dict):
                     continue
